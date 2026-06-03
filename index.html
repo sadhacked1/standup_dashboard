@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Support — Daily Standup</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#eef2f7; --surface:#fff; --surface2:#f8fafc; --border:#e2e8f0; --border2:#cbd5e1;
+  --text:#1a1917; --text2:#6b6860; --text3:#9e9b94;
+  --accent:#2563eb; --accent-bg:#eff6ff;
+  --green:#16a34a; --green-bg:#f0fdf4;
+  --amber:#d97706; --amber-bg:#fffbeb;
+  --red:#dc2626; --red-bg:#fef2f2;
+  --purple:#7c3aed; --purple-bg:#f5f3ff;
+  --gray:#64748b;
+  --shadow:0 18px 45px rgba(15,23,42,.08);
+  --r:10px; --rs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:
+  radial-gradient(circle at 15% 10%, rgba(37,99,235,.12), transparent 28%),
+  radial-gradient(circle at 88% 8%, rgba(124,58,237,.10), transparent 26%),
+  linear-gradient(180deg,#f8fafc 0%,var(--bg) 42%,#f8fafc 100%);
+  color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* ── AUTH SCREENS ── */
+.auth-screen{
+  position:fixed;inset:0;background:var(--bg);z-index:500;
+  display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;
+}
+.auth-card{
+  background:rgba(255,255,255,.94);border:1px solid rgba(226,232,240,.9);border-radius:16px;
+  padding:36px 32px;width:100%;max-width:430px;box-shadow:var(--shadow);backdrop-filter:blur(12px);
+}
+.auth-logo{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:20px;box-shadow:0 10px 22px rgba(37,99,235,.22)}
+.auth-title{font-size:22px;font-weight:600;letter-spacing:-.02em;text-align:center;margin-bottom:6px}
+.auth-sub{font-size:13px;color:var(--text2);text-align:center;margin-bottom:26px}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:500;color:var(--text2)}
+.field input{
+  font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 12px;
+  border:1px solid var(--border);border-radius:var(--rs);background:var(--surface);
+  color:var(--text);outline:none;transition:border-color .15s;
+}
+.field input:focus{border-color:var(--accent)}
+.field input.err{border-color:var(--red)}
+.field-err{font-size:11px;color:var(--red);margin-top:2px;display:none}
+.field-err.show{display:block}
+.auth-btn{
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:11px;
+  border-radius:var(--rs);border:none;background:var(--accent);color:#fff;
+  cursor:pointer;transition:background .15s;margin-top:4px;
+}
+.auth-btn:hover{background:#1d4ed8}
+.auth-btn:disabled{background:#93c5fd;cursor:not-allowed}
+.auth-switch{text-align:center;font-size:13px;color:var(--text2);margin-top:14px}
+.auth-switch a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+.auth-switch a:hover{text-decoration:underline}
+.auth-alert{
+  font-size:12px;padding:9px 12px;border-radius:var(--rs);margin-bottom:6px;display:none;
+}
+.auth-alert.show{display:block}
+.auth-alert.error{background:var(--red-bg);color:var(--red);border:1px solid #fca5a5}
+.auth-alert.success{background:var(--green-bg);color:var(--green);border:1px solid #86efac}
+.pwd-wrap{position:relative}
+.pwd-wrap input{padding-right:38px;width:100%}
+.pwd-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:2px}
+.pwd-strength{height:3px;border-radius:2px;margin-top:4px;background:var(--border);overflow:hidden}
+.pwd-strength-bar{height:100%;width:0;border-radius:2px;transition:width .3s,background .3s}
+.divider{display:flex;align-items:center;gap:10px;color:var(--text3);font-size:12px;margin:4px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:rgba(255,255,255,.88);border-bottom:1px solid var(--border);padding:0 20px;
+  height:56px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(14px);
+}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.topbar-title{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.user-pill{
+  display:flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;
+  border:1px solid var(--border);border-radius:24px;background:var(--surface2);cursor:pointer;
+  transition:border-color .15s;
+}
+.user-pill:hover{border-color:var(--border2)}
+.user-av{
+  width:28px;height:28px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent);font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.user-name{font-size:13px;font-weight:500;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-role-lbl{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* ── DROPDOWN ── */
+.user-menu{position:relative}
+.user-dropdown{
+  position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--r);padding:6px;min-width:200px;
+  box-shadow:0 4px 20px rgba(0,0,0,.1);z-index:200;display:none;
+}
+.user-menu.open .user-dropdown{display:block}
+.dd-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;transition:background .15s;color:var(--text)}
+.dd-item:hover{background:var(--surface2)}
+.dd-label{font-size:10px;color:var(--text3);padding:6px 10px 2px;text-transform:uppercase;letter-spacing:.06em}
+.dd-divider{border:none;border-top:1px solid var(--border);margin:4px 0}
+.dd-info{font-size:12px;color:var(--text2);padding:6px 10px;font-family:'DM Mono',monospace;word-break:break-all}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);padding:0 20px}
+.tab{font-size:13px;font-weight:500;padding:10px 16px;border:none;background:none;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;transition:all .15s;font-family:'DM Sans',sans-serif}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ── MAIN ── */
+.main{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+.view{display:none}
+.view.active{display:block}
+
+/* ── DATE BAR ── */
+.date-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.date-selector{display:flex;align-items:center;gap:8px}
+.date-selector input[type=date]{font-family:'DM Mono',monospace;font-size:13px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--rs);background:var(--surface);color:var(--text);cursor:pointer}
+.date-lbl{font-size:13px;color:var(--text2)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:11px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--border);cursor:pointer;color:var(--text2);transition:all .15s}
+.pill:hover,.pill.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+
+/* ── METRICS ── */
+.summary-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:760px){.summary-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:440px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+.metric-card{background:rgba(255,255,255,.96);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.04)}
+.metric-val{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1;margin-bottom:3px}
+.metric-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.metric-input{width:64px;font-family:'DM Sans',sans-serif;font-size:26px;font-weight:600;letter-spacing:-.02em;text-align:center;border:none;background:transparent;color:inherit;outline:none}
+
+/* ── SECTION ── */
+.section{margin-bottom:12px}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r) var(--r) 0 0;border-bottom:none;cursor:pointer;user-select:none}
+.section-head:hover{background:var(--surface2)}
+.section-head-left{display:flex;align-items:center;gap:8px}
+.section-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.section-name{font-weight:600;font-size:13px}
+.section-count{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3)}
+.chevron{font-size:11px;color:var(--text3);transition:transform .2s}
+.section-body{background:var(--surface);border:1px solid var(--border);border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.section-body.hidden{display:none}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--surface2)}
+th{text-align:left;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:0;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+.td-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);padding:9px 10px;width:32px;text-align:center}
+td input[type=text],td select{font-family:'DM Sans',sans-serif;font-size:13px;background:transparent;border:none;width:100%;color:var(--text);padding:9px 10px;outline:none}
+td input[type=text]::placeholder{color:var(--text3)}
+td input[type=text]:focus,td select:focus{background:var(--accent-bg)}
+td input[type=date]{font-family:'DM Mono',monospace;font-size:12px;background:transparent;border:none;width:100%;color:var(--text);padding:9px 10px;outline:none;cursor:pointer}
+td input[type=date]:focus{background:var(--accent-bg)}
+.del-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:6px 8px;width:100%;display:flex;align-items:center;justify-content:center;transition:color .15s}
+.del-btn:hover{color:var(--red)}
+.add-row-btn{display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text3);padding:9px 14px;background:none;border:none;cursor:pointer;width:100%;text-align:left;border-top:1px dashed var(--border);transition:all .15s}
+.add-row-btn:hover{color:var(--accent);background:var(--accent-bg)}
+.status-sel{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;border:none;border-radius:20px;padding:3px 10px;cursor:pointer;outline:none;-webkit-appearance:none;background:var(--surface2);color:var(--text2)}
+.s-open{background:var(--accent-bg);color:var(--accent)}
+.s-prog{background:var(--amber-bg);color:var(--amber)}
+.s-done{background:var(--green-bg);color:var(--green)}
+.s-pend{background:var(--red-bg);color:var(--red)}
+.s-raise{background:var(--purple-bg);color:var(--purple)}
+.s-uat{background:var(--accent-bg);color:var(--accent)}
+
+/* ── BUTTONS ── */
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:7px 13px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+.btn:hover{background:var(--surface2);border-color:var(--border2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#1d4ed8;border-color:#1d4ed8}
+.btn-sm{font-size:12px;padding:5px 11px}
+
+/* ── MANAGER VIEW ── */
+.manager-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.manager-title{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px}
+.agent-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .2s}
+.agent-card:hover{border-color:var(--accent);box-shadow:0 2px 12px rgba(37,99,235,.08)}
+.agent-card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.agent-av-lg{width:38px;height:38px;border-radius:50%;background:var(--accent-bg);color:var(--accent);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.agent-name{font-weight:600;font-size:13px}
+.agent-email{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.agent-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.agent-stat{background:var(--surface2);border-radius:6px;padding:6px 8px;text-align:center}
+.agent-stat-val{font-size:16px;font-weight:600}
+.agent-stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.empty-agents{text-align:center;padding:48px 20px;color:var(--text3);font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+.manager-insights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.insight-card{background:linear-gradient(180deg,#fff,#f8fafc);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:0 8px 24px rgba(15,23,42,.04)}
+.insight-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.insight-value{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.insight-sub{font-size:12px;color:var(--text2);margin-top:2px}
+@media(max-width:760px){.manager-insights{grid-template-columns:1fr}.topbar{height:auto;padding:10px 14px;gap:10px;flex-wrap:wrap}.topbar-right{width:100%;justify-content:flex-end}.tabs{overflow-x:auto}.tab{white-space:nowrap}.form-row{grid-template-columns:1fr}}
+
+/* ── READ-ONLY DRILL DOWN ── */
+.detail-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.detail-title{font-size:16px;font-weight:600}
+.detail-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.ro-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:12px;background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a;font-family:'DM Mono',monospace}
+.detail-date-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.detail-date-tab{font-size:11px;font-family:'DM Mono',monospace;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .15s}
+.detail-date-tab.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.ro-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.ro-section-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.ro-table{width:100%;border-collapse:collapse;font-size:13px}
+.ro-table th{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;background:var(--surface2)}
+.ro-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+.ro-table tbody tr:last-child td{border-bottom:none}
+.ro-table tbody tr:hover{background:var(--surface2)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:14px;padding:22px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto;transform:translateY(8px);transition:transform .2s;border:1px solid var(--border)}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:14px}
+.modal-footer{margin-top:14px;display:flex;justify-content:flex-end;gap:8px}
+textarea.copy-area{width:100%;font-family:'DM Mono',monospace;font-size:12px;border:1px solid var(--border);border-radius:var(--rs);padding:10px;color:var(--text);background:var(--surface2);resize:vertical;min-height:180px;margin-bottom:10px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;background:#1a1917;color:#fff;padding:10px 16px;border-radius:var(--r);font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;opacity:0;transform:translateY(6px);transition:all .25s;z-index:999;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ════════════ REGISTER SCREEN ════════════ -->
+<div class="auth-screen" id="registerScreen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">📋</div>
+    <div class="auth-title">Create Account</div>
+    <div class="auth-sub">Register to access the Email Support Standup dashboard</div>
+    <div class="auth-alert" id="reg-alert"></div>
+    <div class="auth-form">
+      <div class="form-row">
+        <div class="field">
+          <label>Agent Name *</label>
+          <input type="text" id="reg-name" placeholder="Full name">
+          <span class="field-err" id="reg-name-err">Required</span>
+        </div>
+        <div class="field">
+          <label>Employee ID *</label>
+          <input type="text" id="reg-eid" placeholder="e.g. EMP001">
+          <span class="field-err" id="reg-eid-err">Required</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Company Email ID *</label>
+        <input type="email" id="reg-email" placeholder="you@company.com">
+        <span class="field-err" id="reg-email-err">Enter a valid email</span>
+      </div>
+      <div class="field">
+        <label>Mobile Number</label>
+        <input type="tel" id="reg-mobile" placeholder="10-digit mobile number" maxlength="10">
+      </div>
+      <div class="field">
+        <label>Password *</label>
+        <div class="pwd-wrap">
+          <input type="password" id="reg-pwd" placeholder="Min 6 characters" oninput="checkPwdStrength(this.value)">
+          <button class="pwd-eye" type="button" onclick="togglePwd('reg-pwd',this)">👁</button>
+        </div>
+        <div class="pwd-strength"><div class="pwd-strength-bar" id="pwd-bar"></div></div>
+        <span class="field-err" id="reg-pwd-err">Min 6 characters</span>
+      </div>
+      <div class="field">
+        <label>Confirm Password *</label>
+        <div class="pwd-wrap">
+          <input type="password" id="reg-cpwd" placeholder="Re-enter password">
+          <button class="pwd-eye" type="button" onclick="togglePwd('reg-cpwd',this)">👁</button>
+        </div>
+        <span class="field-err" id="reg-cpwd-err">Passwords do not match</span>
+      </div>
+      <button class="auth-btn" onclick="doRegister()">Create Account</button>
+    </div>
+    <div class="auth-switch">Already have an account? <a onclick="showLogin()">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ════════════ LOGIN SCREEN ════════════ -->
+<div class="auth-screen" id="loginScreen">
+  <div class="auth-card">
+    <div class="auth-logo">📋</div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to your Email Support Standup dashboard</div>
+    <div class="auth-alert" id="login-alert"></div>
+    <div class="auth-form">
+      <div class="field">
+        <label>Username / Employee ID *</label>
+        <input type="text" id="login-eid" placeholder="admin or Employee ID" onkeydown="if(event.key==='Enter')doLogin()">
+        <span class="field-err" id="login-eid-err">Required</span>
+      </div>
+      <div class="field">
+        <label>Password *</label>
+        <div class="pwd-wrap">
+          <input type="password" id="login-pwd" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="pwd-eye" type="button" onclick="togglePwd('login-pwd',this)">👁</button>
+        </div>
+        <span class="field-err" id="login-pwd-err">Required</span>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Sign In</button>
+    </div>
+    <div class="auth-switch">New here? <a onclick="showRegister()">Create an account</a></div>
+  </div>
+</div>
+
+<!-- ════════════ TOP BAR ════════════ -->
+<div class="topbar" id="appTopbar" style="display:none">
+  <div class="topbar-left">
+    <div class="logo-dot"></div>
+    <div class="topbar-title">Email Support Standup</div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-sm" id="historyBtn" onclick="openHistoryModal()">📂 History</button>
+    <button class="btn btn-sm" id="copyBtn" onclick="showExport()">📋 Copy Email</button>
+    <button class="btn btn-primary btn-sm" id="saveBtn" onclick="saveData()">💾 Save</button>
+    <div class="user-menu" id="userMenu">
+      <div class="user-pill" onclick="toggleUserMenu()">
+        <div class="user-av" id="userAv"></div>
+        <div>
+          <div class="user-name" id="userName"></div>
+          <div class="user-role-lbl" id="userRoleLbl"></div>
+        </div>
+      </div>
+      <div class="user-dropdown">
+        <div class="dd-label">Signed in as</div>
+        <div class="dd-info" id="ddEid"></div>
+        <div class="dd-info" id="ddEmail" style="margin-top:-8px"></div>
+        <hr class="dd-divider">
+        <div class="dd-item" style="color:var(--red)" onclick="signOut()">Sign out</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ TABS ════════════ -->
+<div class="tabs" id="appTabs" style="display:none">
+  <button class="tab active" id="tab-agent" onclick="switchTab('agent')">My Standup</button>
+  <button class="tab" id="tab-manager" onclick="switchTab('manager')">Team View</button>
+</div>
+
+<!-- ════════════ MAIN ════════════ -->
+<div class="main" id="appMain" style="display:none">
+
+  <!-- AGENT VIEW -->
+  <div class="view active" id="view-agent">
+    <div class="date-bar">
+      <div class="date-selector">
+        <span class="date-lbl">Date:</span>
+        <input type="date" id="standupDate" onchange="loadDateData()">
+      </div>
+      <div class="pills" id="recentPills"></div>
+    </div>
+    <div class="summary-grid">
+      <div class="metric-card"><div class="metric-val"><input class="metric-input" type="number" id="mTotal" value="0" min="0" onchange="saveMetrics()"></div><div class="metric-lbl">Total</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:var(--accent)"><input class="metric-input" type="number" id="mOpen" value="0" min="0" onchange="saveMetrics()" style="color:var(--accent)"></div><div class="metric-lbl">Open</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:var(--amber)"><input class="metric-input" type="number" id="mCB" value="0" min="0" onchange="saveMetrics()" style="color:var(--amber)"></div><div class="metric-lbl">Call Back</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:var(--red)"><input class="metric-input" type="number" id="mInt" value="0" min="0" onchange="saveMetrics()" style="color:var(--red)"></div><div class="metric-lbl">Internal Dep.</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:var(--gray)"><input class="metric-input" type="number" id="mCust" value="0" min="0" onchange="saveMetrics()" style="color:var(--gray)"></div><div class="metric-lbl">Customer End</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:var(--purple)"><input class="metric-input" type="number" id="mDev" value="0" min="0" onchange="saveMetrics()" style="color:var(--purple)"></div><div class="metric-lbl">Development</div></div>
+    </div>
+
+    <!-- OUR END -->
+    <div class="section">
+      <div class="section-head" onclick="toggleSec('our')">
+        <div class="section-head-left"><div class="section-icon" style="background:#eff6ff;color:#2563eb">🛠</div><span class="section-name">Our End</span><span class="section-count" id="our-count">0 items</span></div>
+        <span class="chevron" id="our-chev">▾</span>
+      </div>
+      <div class="section-body" id="our-body">
+        <table><thead><tr><th style="width:32px">#</th><th>Ticket / Issue</th><th style="width:130px">Status</th><th>Remarks</th><th style="width:32px"></th></tr></thead><tbody id="ourTbody"></tbody></table>
+        <button class="add-row-btn" onclick="addRow('our')">＋ Add row</button>
+      </div>
+    </div>
+
+    <!-- INTERNAL DEP -->
+    <div class="section">
+      <div class="section-head" onclick="toggleSec('int')">
+        <div class="section-head-left"><div class="section-icon" style="background:#fef2f2;color:#dc2626">🔗</div><span class="section-name">Internal Dependency</span><span class="section-count" id="int-count">0 items</span></div>
+        <span class="chevron" id="int-chev">▾</span>
+      </div>
+      <div class="section-body" id="int-body">
+        <table><thead><tr><th style="width:32px">#</th><th style="width:130px">Team</th><th>Issue</th><th style="width:120px">Person</th><th style="width:120px">Status</th><th style="width:32px"></th></tr></thead><tbody id="intTbody"></tbody></table>
+        <button class="add-row-btn" onclick="addRow('int')">＋ Add row</button>
+      </div>
+    </div>
+
+    <!-- DEVELOPMENT -->
+    <div class="section">
+      <div class="section-head" onclick="toggleSec('dev')">
+        <div class="section-head-left"><div class="section-icon" style="background:#f5f3ff;color:#7c3aed">⚙️</div><span class="section-name">Development</span><span class="section-count" id="dev-count">0 items</span></div>
+        <span class="chevron" id="dev-chev">▾</span>
+      </div>
+      <div class="section-body" id="dev-body">
+        <table><thead><tr><th style="width:32px">#</th><th>Issue / Ticket</th><th style="width:120px">Person</th><th style="width:100px">ETA</th><th style="width:120px">Status</th><th style="width:32px"></th></tr></thead><tbody id="devTbody"></tbody></table>
+        <button class="add-row-btn" onclick="addRow('dev')">＋ Add row</button>
+      </div>
+    </div>
+
+    <!-- CUSTOMER END -->
+    <div class="section">
+      <div class="section-head" onclick="toggleSec('cust')">
+        <div class="section-head-left"><div class="section-icon" style="background:#f8fafc;color:#64748b">👤</div><span class="section-name">Customer End</span><span class="section-count" id="cust-count">0 items</span></div>
+        <span class="chevron" id="cust-chev">▾</span>
+      </div>
+      <div class="section-body" id="cust-body">
+        <table><thead><tr><th style="width:32px">#</th><th>Ticket / Issue</th><th>Action Pending</th><th style="width:100px">Since</th><th style="width:32px"></th></tr></thead><tbody id="custTbody"></tbody></table>
+        <button class="add-row-btn" onclick="addRow('cust')">＋ Add row</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGER VIEW -->
+  <div class="view" id="view-manager">
+    <div class="manager-header">
+      <div>
+        <div class="manager-title">Team Overview</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:2px">All registered agents on this device</div>
+      </div>
+      <input type="date" id="managerDate" onchange="renderManagerView()" style="font-family:'DM Mono',monospace;font-size:12px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--rs);background:var(--surface);color:var(--text)">
+    </div>
+    <div class="manager-insights" id="managerInsights"></div>
+    <div class="summary-grid" id="teamSummaryGrid" style="margin-bottom:20px"></div>
+    <div id="agentCardsWrap"></div>
+    <div id="agentDetail" style="display:none">
+      <div class="detail-header">
+        <button class="btn btn-sm" onclick="closeAgentDetail()">← Back</button>
+        <div><div class="detail-title" id="detailName"></div><div class="detail-sub" id="detailSub"></div></div>
+        <span class="ro-badge">Read only</span>
+      </div>
+      <div class="detail-date-tabs" id="detailDateTabs"></div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="modal-overlay" id="histModal" onclick="if(event.target===this)closeHistoryModal()">
+  <div class="modal">
+    <div class="modal-title">📂 My Saved Standups</div>
+    <div class="modal-sub">Click a date to load it.</div>
+    <div id="modalDateList"></div>
+    <div class="modal-footer"><button class="btn btn-sm" onclick="closeHistoryModal()">Close</button></div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="exportModal" onclick="if(event.target===this)closeExportModal()">
+  <div class="modal">
+    <div class="modal-title">📋 Copy Email</div>
+    <div class="modal-sub">Paste this into your standup email.</div>
+    <textarea class="copy-area" id="exportArea" readonly></textarea>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeExportModal()">Close</button>
+      <button class="btn btn-primary btn-sm" onclick="doCopy()">Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// STORAGE KEYS
+// ══════════════════════════════════════════════
+const AGENTS_KEY   = 'sd_agents';   // { eid: { name, eid, email, mobile, pwdHash, role } }
+const DATA_PREFIX  = 'sd_data_';    // sd_data_{eid}_{date}
+const SESSION_KEY  = 'sd_session';  // current logged-in eid
+const MANAGER_USER = {
+  name: 'Manager',
+  eid: 'admin',
+  email: 'manager@company.com',
+  mobile: '',
+  role: 'manager',
+  isManagerAccount: true
+};
+const MANAGER_PASSWORD = 'manger@2580';
+
+// ══════════════════════════════════════════════
+// SIMPLE HASH (not cryptographic — for localStorage only)
+// ══════════════════════════════════════════════
+function simpleHash(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return 'h' + Math.abs(hash).toString(36);
+}
+
+// ══════════════════════════════════════════════
+// AGENT REGISTRY
+// ══════════════════════════════════════════════
+function getAgents() { try { return JSON.parse(localStorage.getItem(AGENTS_KEY)) || {}; } catch(e) { return {}; } }
+function setAgents(d) { localStorage.setItem(AGENTS_KEY, JSON.stringify(d)); }
+function getAgent(eid) { return getAgents()[eid.toUpperCase()] || null; }
+function getSessionUser(id) {
+  if (!id) return null;
+  if (id.toLowerCase() === MANAGER_USER.eid) return {...MANAGER_USER};
+  return getAgent(id);
+}
+
+// ══════════════════════════════════════════════
+// AUTH STATE
+// ══════════════════════════════════════════════
+let currentUser = null; // { name, eid, email, mobile, role }
+
+function initApp() {
+  const sess = localStorage.getItem(SESSION_KEY);
+  if (sess) {
+    const ag = getSessionUser(sess);
+    if (ag) { currentUser = ag; showApp(); return; }
+  }
+  showLogin();
+}
+
+function showLogin() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('registerScreen').style.display = 'none';
+  hideApp();
+  clearLoginForm();
+}
+function showRegister() {
+  document.getElementById('registerScreen').style.display = 'flex';
+  document.getElementById('loginScreen').style.display = 'none';
+  hideApp();
+}
+function hideApp() {
+  document.getElementById('appTopbar').style.display = 'none';
+  document.getElementById('appTabs').style.display = 'none';
+  document.getElementById('appMain').style.display = 'none';
+}
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('registerScreen').style.display = 'none';
+  document.getElementById('appTopbar').style.display = 'flex';
+  document.getElementById('appTabs').style.display = 'flex';
+  document.getElementById('appMain').style.display = 'block';
+
+  const initials = currentUser.isManagerAccount ? 'AD' : currentUser.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('userAv').textContent    = initials;
+  document.getElementById('userName').textContent  = currentUser.isManagerAccount ? 'Admin' : currentUser.name.split(' ')[0];
+  const managerMode = !!currentUser.isManagerAccount;
+  document.getElementById('userRoleLbl').textContent = managerMode ? 'Manager' : 'Agent';
+  document.getElementById('ddEid').textContent     = (currentUser.isManagerAccount ? 'Username: ' : 'EID: ') + currentUser.eid;
+  document.getElementById('ddEmail').textContent   = currentUser.email;
+  document.getElementById('historyBtn').style.display = managerMode ? 'none' : 'inline-flex';
+  document.getElementById('copyBtn').style.display = managerMode ? 'none' : 'inline-flex';
+  document.getElementById('saveBtn').style.display = managerMode ? 'none' : 'inline-flex';
+  document.getElementById('tab-agent').style.display = managerMode ? 'none' : 'block';
+  document.getElementById('tab-manager').style.display = managerMode ? 'block' : 'none';
+
+  const today = new Date();
+  const pad   = n => String(n).padStart(2,'0');
+  const todayStr = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+  document.getElementById('standupDate').value = todayStr;
+  document.getElementById('managerDate').value = todayStr;
+
+  if (managerMode) switchTab('manager');
+  else { loadDateData(); switchTab('agent'); }
+}
+
+// ══════════════════════════════════════════════
+// REGISTER
+// ══════════════════════════════════════════════
+function doRegister() {
+  clearRegErrors();
+  const name   = document.getElementById('reg-name').value.trim();
+  const eid    = document.getElementById('reg-eid').value.trim().toUpperCase();
+  const email  = document.getElementById('reg-email').value.trim();
+  const mobile = document.getElementById('reg-mobile').value.trim();
+  const pwd    = document.getElementById('reg-pwd').value;
+  const cpwd   = document.getElementById('reg-cpwd').value;
+
+  let ok = true;
+  if (!name)            { showFieldErr('reg-name', 'Agent name is required');          ok = false; }
+  if (!eid)             { showFieldErr('reg-eid',  'Employee ID is required');         ok = false; }
+  if (!email || !email.includes('@')) { showFieldErr('reg-email', 'Enter a valid email'); ok = false; }
+  if (pwd.length < 6)   { showFieldErr('reg-pwd',  'Password must be at least 6 characters'); ok = false; }
+  if (pwd !== cpwd)     { showFieldErr('reg-cpwd', 'Passwords do not match');          ok = false; }
+  if (!ok) return;
+
+  const agents = getAgents();
+  if (eid.toLowerCase() === MANAGER_USER.eid) {
+    showRegAlert('admin is reserved for the manager account. Please use your Employee ID.', 'error');
+    return;
+  }
+  if (agents[eid]) { showRegAlert('Employee ID already registered. Please sign in.', 'error'); return; }
+  // Check duplicate email
+  if (Object.values(agents).some(a => a.email.toLowerCase() === email.toLowerCase())) {
+    showRegAlert('This email is already registered with another account.', 'error'); return;
+  }
+
+  agents[eid] = { name, eid, email, mobile, pwdHash: simpleHash(pwd), role: 'agent', registeredAt: Date.now() };
+  setAgents(agents);
+  showRegAlert('Account created! Signing you in…', 'success');
+  setTimeout(() => {
+    currentUser = agents[eid];
+    localStorage.setItem(SESSION_KEY, eid);
+    showApp();
+  }, 900);
+}
+
+// ══════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════
+function doLogin() {
+  clearLoginErrors();
+  const eid = document.getElementById('login-eid').value.trim().toUpperCase();
+  const pwd = document.getElementById('login-pwd').value;
+  let ok = true;
+  if (!eid) { showFieldErr('login-eid', 'Employee ID is required'); ok = false; }
+  if (!pwd) { showFieldErr('login-pwd', 'Password is required');    ok = false; }
+  if (!ok)  return;
+
+  if (eid.toLowerCase() === MANAGER_USER.eid) {
+    if (pwd !== MANAGER_PASSWORD) {
+      showLoginAlert('Invalid manager username or password. Please try again.', 'error');
+      return;
+    }
+    currentUser = {...MANAGER_USER};
+    localStorage.setItem(SESSION_KEY, MANAGER_USER.eid);
+    showApp();
+    return;
+  }
+
+  const ag = getAgent(eid);
+  if (!ag || ag.pwdHash !== simpleHash(pwd)) {
+    showLoginAlert('Invalid Employee ID or password. Please try again.', 'error');
+    return;
+  }
+  currentUser = ag;
+  localStorage.setItem(SESSION_KEY, eid);
+  showApp();
+}
+
+function signOut() {
+  localStorage.removeItem(SESSION_KEY);
+  currentUser = null;
+  sections = { our:{rows:[]}, int:{rows:[]}, dev:{rows:[]}, cust:{rows:[]} };
+  closeUserMenu();
+  showLogin();
+}
+
+// ══════════════════════════════════════════════
+function switchTab(tab) {
+  if (tab === 'agent' && currentUser && currentUser.isManagerAccount) tab = 'manager';
+  if (tab === 'manager' && currentUser && !currentUser.isManagerAccount) tab = 'agent';
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('view-' + tab).classList.add('active');
+  if (tab === 'manager') renderManagerView();
+}
+
+function toggleUserMenu() { document.getElementById('userMenu').classList.toggle('open'); }
+function closeUserMenu()  { document.getElementById('userMenu').classList.remove('open'); }
+document.addEventListener('click', e => { if (!document.getElementById('userMenu').contains(e.target)) closeUserMenu(); });
+
+// ══════════════════════════════════════════════
+// DATA — per agent per date
+// ══════════════════════════════════════════════
+let sections    = { our:{rows:[]}, int:{rows:[]}, dev:{rows:[]}, cust:{rows:[]} };
+let metrics     = { total:0, open:0, cb:0, int:0, cust:0, dev:0 };
+let currentDate = '';
+
+function dataKey(eid, date) { return DATA_PREFIX + eid + '_' + date; }
+function getEntryData(eid, date) { try { return JSON.parse(localStorage.getItem(dataKey(eid, date))); } catch(e) { return null; } }
+function setEntryData(eid, date, d) { localStorage.setItem(dataKey(eid, date), JSON.stringify(d)); }
+function getAllDatesForAgent(eid) {
+  const prefix = DATA_PREFIX + eid + '_';
+  return Object.keys(localStorage).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length)).sort().reverse();
+}
+
+function loadDateData() {
+  currentDate = document.getElementById('standupDate').value;
+  const saved = getEntryData(currentUser.eid, currentDate);
+  if (saved) {
+    sections = saved.sections || { our:{rows:[]}, int:{rows:[]}, dev:{rows:[]}, cust:{rows:[]} };
+    metrics  = saved.metrics  || { total:0,open:0,cb:0,int:0,cust:0,dev:0 };
+  } else {
+    sections = { our:{rows:[]}, int:{rows:[]}, dev:{rows:[]}, cust:{rows:[]} };
+    metrics  = { total:0,open:0,cb:0,int:0,cust:0,dev:0 };
+  }
+  document.getElementById('mTotal').value = metrics.total;
+  document.getElementById('mOpen').value  = metrics.open;
+  document.getElementById('mCB').value    = metrics.cb;
+  document.getElementById('mInt').value   = metrics.int;
+  document.getElementById('mCust').value  = metrics.cust;
+  document.getElementById('mDev').value   = metrics.dev;
+  ['our','int','dev','cust'].forEach(s => renderSection(s));
+  renderRecentPills();
+}
+
+function saveMetrics() {
+  metrics = {
+    total: +document.getElementById('mTotal').value||0,
+    open:  +document.getElementById('mOpen').value||0,
+    cb:    +document.getElementById('mCB').value||0,
+    int:   +document.getElementById('mInt').value||0,
+    cust:  +document.getElementById('mCust').value||0,
+    dev:   +document.getElementById('mDev').value||0,
+  };
+}
+
+function saveData() {
+  saveMetrics(); collectRows();
+  setEntryData(currentUser.eid, currentDate, { sections, metrics, savedAt: Date.now() });
+  showToast('✓ Saved — ' + formatDate(currentDate));
+  renderRecentPills();
+}
+
+function collectRows() {
+  ['our','int','dev','cust'].forEach(sec => {
+    const rows = [];
+    document.querySelectorAll('#'+sec+'Tbody tr').forEach(tr => {
+      rows.push(Array.from(tr.querySelectorAll('input,select')).map(i=>i.value));
+    });
+    sections[sec].rows = rows;
+  });
+}
+
+// ══════════════════════════════════════════════
+// SECTIONS / ROWS
+// ══════════════════════════════════════════════
+function renderSection(sec) {
+  const tbody = document.getElementById(sec+'Tbody');
+  tbody.innerHTML = '';
+  (sections[sec].rows||[]).forEach((r,i) => addRowFromData(sec, r, i+1));
+  updateCount(sec);
+}
+function updateCount(sec) {
+  const n = document.getElementById(sec+'Tbody').querySelectorAll('tr').length;
+  document.getElementById(sec+'-count').textContent = n+(n===1?' item':' items');
+}
+function addRow(sec) { addRowFromData(sec, [], null); updateCount(sec); }
+function addRowFromData(sec, data, num) {
+  const tbody = document.getElementById(sec+'Tbody');
+  const idx   = num || (tbody.querySelectorAll('tr').length + 1);
+  const tr    = document.createElement('tr');
+  tr.innerHTML = rowHTML(sec, data, idx);
+  tbody.appendChild(tr);
+  tr.querySelectorAll('.status-sel').forEach(s => styleStatus(s));
+}
+function rowHTML(sec, d, n) {
+  const v   = (i,fb) => (d&&d[i]!==undefined)?esc(d[i]):(fb||'');
+  const inp = (i,ph) => `<input type="text" value="${v(i,'')}" placeholder="${ph}" oninput="autoSaveDelay()">`;
+  const dt  = (i)    => `<input type="date" value="${v(i,'')}" oninput="autoSaveDelay()">`;
+  const del = `<button class="del-btn" onclick="delRow(this,'${sec}')">✕</button>`;
+  let c = `<td class="td-num">${n}</td>`;
+  if (sec==='our') {
+    c += `<td>${inp(0,'Ticket / Description')}</td><td style="width:130px">${sSel(['Open','In Progress','Pending','Resolved'],v(1,''))}</td><td>${inp(2,'Remarks')}</td>`;
+  } else if (sec==='int') {
+    c += `<td style="width:130px">${inp(0,'Team name')}</td><td>${inp(1,'Issue')}</td><td style="width:120px">${inp(2,'Person name')}</td><td style="width:120px">${sSel(['Awaiting','In Progress','Escalated','Resolved'],v(3,''))}</td>`;
+  } else if (sec==='dev') {
+    c += `<td>${inp(0,'Ticket / Issue')}</td><td style="width:120px">${inp(1,'Person name')}</td><td style="width:100px">${dt(2)}</td><td style="width:120px">${sSel(['Raised','In Progress','UAT','Deployed'],v(3,''))}</td>`;
+  } else if (sec==='cust') {
+    c += `<td>${inp(0,'Ticket / Issue')}</td><td>${inp(1,'Action pending from customer')}</td><td style="width:100px">${dt(2)}</td>`;
+  }
+  return c + `<td style="width:32px">${del}</td>`;
+}
+function sSel(opts, val) {
+  return `<select class="status-sel" onchange="styleStatus(this);autoSaveDelay()">${opts.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`;
+}
+function styleStatus(sel) {
+  const m={'Open':'s-open','In Progress':'s-prog','Pending':'s-pend','Resolved':'s-done','Awaiting':'s-prog','Escalated':'s-pend','Raised':'s-raise','UAT':'s-uat','Deployed':'s-done'};
+  sel.className = 'status-sel '+(m[sel.value]||'');
+}
+function delRow(btn, sec) { btn.closest('tr').remove(); renum(sec); updateCount(sec); autoSaveDelay(); }
+function renum(sec) { document.querySelectorAll('#'+sec+'Tbody tr').forEach((tr,i)=>{ const td=tr.querySelector('.td-num'); if(td) td.textContent=i+1; }); }
+function toggleSec(sec) {
+  const body=document.getElementById(sec+'-body'), chev=document.getElementById(sec+'-chev');
+  chev.textContent = body.classList.toggle('hidden') ? '▸':'▾';
+}
+let saveTimer;
+function autoSaveDelay(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ collectRows(); saveMetrics(); },1500); }
+
+// ══════════════════════════════════════════════
+// RECENT PILLS
+// ══════════════════════════════════════════════
+function renderRecentPills() {
+  const dates = getAllDatesForAgent(currentUser.eid).slice(0,5);
+  document.getElementById('recentPills').innerHTML = dates.map(d =>
+    `<span class="pill${d===currentDate?' active':''}" onclick="jumpToDate('${d}')">${formatDate(d)}</span>`
+  ).join('');
+}
+function jumpToDate(d) { document.getElementById('standupDate').value=d; loadDateData(); }
+
+// ══════════════════════════════════════════════
+// HISTORY MODAL
+// ══════════════════════════════════════════════
+function openHistoryModal() {
+  const dates = getAllDatesForAgent(currentUser.eid);
+  const list  = document.getElementById('modalDateList');
+  if (!dates.length) { list.innerHTML='<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">No saved standups yet.</div>'; }
+  else {
+    list.innerHTML = dates.map(d => {
+      const e = getEntryData(currentUser.eid, d);
+      const t = (e&&e.metrics&&e.metrics.total)||0;
+      const ts = e&&e.savedAt ? new Date(e.savedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '';
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:var(--rs);margin-bottom:6px;cursor:pointer;transition:border-color .15s" onclick="jumpToDate('${d}');closeHistoryModal()" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div><div style="font-weight:500;font-size:13px">${formatDate(d)}</div><div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">Total: ${t} tickets${ts?' · Saved '+ts:''}</div></div>
+        <span style="color:var(--text3);font-size:12px">Load →</span>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('histModal').classList.add('open');
+}
+function closeHistoryModal() { document.getElementById('histModal').classList.remove('open'); }
+
+// ══════════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════════
+function showExport() {
+  collectRows(); saveMetrics();
+  let out = `DAILY STANDUP — EMAIL SUPPORT TEAM\nAgent: ${currentUser.name} (${currentUser.eid})\nDate: ${formatDate(currentDate)}\n${'─'.repeat(48)}\n\n`;
+  out += `TICKET SUMMARY\nTotal: ${metrics.total}  Open: ${metrics.open}  Call Back: ${metrics.cb}  Internal: ${metrics.int}  Customer: ${metrics.cust}  Dev: ${metrics.dev}\n\n`;
+  const nm={our:'OUR END',int:'INTERNAL DEPENDENCY',dev:'DEVELOPMENT',cust:'CUSTOMER END'};
+  const hd={our:['Ticket','Status','Remarks'],int:['Team','Issue','Person','Status'],dev:['Ticket','Person','ETA','Status'],cust:['Ticket','Action Pending','Since']};
+  ['our','int','dev','cust'].forEach(sec => {
+    out += `${nm[sec]}\n${'─'.repeat(28)}\n`;
+    const rows=sections[sec].rows;
+    if(!rows.length){out+='(No entries)\n\n';return;}
+    rows.forEach((r,i)=>{ out+=`${i+1}. `+hd[sec].map((_,j)=>r[j]||'-').join(' | ')+'\n'; });
+    out+='\n';
+  });
+  document.getElementById('exportArea').value=out;
+  document.getElementById('exportModal').classList.add('open');
+}
+function doCopy(){ const ta=document.getElementById('exportArea'); ta.select(); document.execCommand('copy'); showToast('✓ Copied to clipboard'); }
+function closeExportModal(){ document.getElementById('exportModal').classList.remove('open'); }
+
+// ══════════════════════════════════════════════
+// MANAGER VIEW
+// ══════════════════════════════════════════════
+function renderManagerView() {
+  document.getElementById('agentDetail').style.display='none';
+  document.getElementById('agentCardsWrap').style.display='block';
+  document.getElementById('managerInsights').style.display='grid';
+  document.getElementById('teamSummaryGrid').style.display='grid';
+
+  const dateStr = document.getElementById('managerDate').value;
+  const agents  = Object.values(getAgents());
+
+  // Team totals
+  let tt=0,to=0,tc=0,ti=0,tcu=0,td=0;
+  let savedCount=0, topAgent=null, topTotal=-1;
+  agents.forEach(ag => {
+    const e=getEntryData(ag.eid,dateStr);
+    if(e&&e.metrics){
+      const total=e.metrics.total||0;
+      savedCount++;
+      tt+=total;to+=e.metrics.open||0;tc+=e.metrics.cb||0;ti+=e.metrics.int||0;tcu+=e.metrics.cust||0;td+=e.metrics.dev||0;
+      if(total>topTotal){topTotal=total;topAgent=ag;}
+    }
+  });
+  const pendingStandups=Math.max(agents.length-savedCount,0);
+  document.getElementById('managerInsights').innerHTML=[
+    {l:'Daily Summary',v:`${savedCount}/${agents.length}`,s:'standups submitted today'},
+    {l:'Pending Load',v:to+tc+ti+tcu+td,s:'open, callback, dependency and dev/customer items'},
+    {l:'Highest Volume',v:topAgent?topAgent.name:'No entries',s:topAgent?`${topTotal} ticket${topTotal!==1?'s':''} on ${formatDate(dateStr)}`:`${pendingStandups} pending standup${pendingStandups!==1?'s':''}`}
+  ].map(x=>`<div class="insight-card"><div class="insight-label">${x.l}</div><div class="insight-value">${x.v}</div><div class="insight-sub">${x.s}</div></div>`).join('');
+  document.getElementById('teamSummaryGrid').innerHTML=[
+    {v:tt,l:'Team Total',c:'var(--text)'},{v:to,l:'Open',c:'var(--accent)'},
+    {v:tc,l:'Call Back',c:'var(--amber)'},{v:ti,l:'Internal',c:'var(--red)'},
+    {v:tcu,l:'Customer',c:'var(--gray)'},{v:td,l:'Development',c:'var(--purple)'}
+  ].map(x=>`<div class="metric-card"><div class="metric-val" style="color:${x.c}">${x.v}</div><div class="metric-lbl">${x.l}</div></div>`).join('');
+
+  const wrap=document.getElementById('agentCardsWrap');
+  if(!agents.length){
+    wrap.innerHTML=`<div class="empty-agents">😶 No agents registered yet.<br><span style="font-size:12px">Agents will appear here once they register and save data.</span></div>`;
+    return;
+  }
+  const grid=document.createElement('div');
+  grid.className='agent-grid';
+  agents.forEach(ag=>{
+    const e=getEntryData(ag.eid,dateStr);
+    const m=e&&e.metrics?e.metrics:null;
+    const allDates=getAllDatesForAgent(ag.eid).slice(0,3);
+    const initials=ag.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const badge=m
+      ?`<span style="font-size:10px;padding:2px 8px;border-radius:12px;background:var(--green-bg);color:var(--green);border:1px solid #86efac;font-family:'DM Mono',monospace">✓ Saved</span>`
+      :`<span style="font-size:10px;padding:2px 8px;border-radius:12px;background:var(--surface2);color:var(--text3);border:1px solid var(--border);font-family:'DM Mono',monospace">No entry</span>`;
+    const stats=m
+      ?`<div class="agent-meta"><div class="agent-stat"><div class="agent-stat-val">${m.total||0}</div><div class="agent-stat-lbl">Total</div></div><div class="agent-stat"><div class="agent-stat-val" style="color:var(--accent)">${m.open||0}</div><div class="agent-stat-lbl">Open</div></div><div class="agent-stat"><div class="agent-stat-val" style="color:var(--amber)">${m.cb||0}</div><div class="agent-stat-lbl">CB</div></div></div>`
+      :`<div style="font-size:12px;color:var(--text3);padding:8px 0">No standup saved for this date.</div>`;
+    const card=document.createElement('div');
+    card.className='agent-card';
+    card.innerHTML=`
+      <div class="agent-card-head">
+        <div class="agent-av-lg">${initials}</div>
+        <div style="flex:1;min-width:0">
+          <div class="agent-name">${ag.name}</div>
+          <div class="agent-email" title="${ag.email}">${ag.eid} · ${ag.email}</div>
+        </div>${badge}
+      </div>
+      ${stats}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+        <div style="display:flex;gap:4px;flex-wrap:wrap">${allDates.map(d=>`<span style="font-size:10px;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text3)">${formatDate(d)}</span>`).join('')}</div>
+        <button class="btn btn-sm" onclick="openAgentDetail('${ag.eid}')">View →</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  wrap.innerHTML='';
+  wrap.appendChild(grid);
+}
+
+function openAgentDetail(eid) {
+  const ag=getAgent(eid); if(!ag) return;
+  const dates=getAllDatesForAgent(eid);
+  document.getElementById('agentCardsWrap').style.display='none';
+  document.getElementById('managerInsights').style.display='none';
+  document.getElementById('teamSummaryGrid').style.display='none';
+  document.querySelector('.manager-header').style.display='none';
+  document.getElementById('agentDetail').style.display='block';
+  document.getElementById('detailName').textContent=ag.name+' ('+ag.eid+')';
+  document.getElementById('detailSub').textContent=ag.email+(ag.mobile?' · '+ag.mobile:'');
+
+  const tabsEl=document.getElementById('detailDateTabs');
+  tabsEl.innerHTML=dates.length
+    ? dates.map((d,i)=>`<div class="detail-date-tab${i===0?' active':''}" onclick="loadDetailDate('${eid}','${d}',this)">${formatDate(d)}</div>`).join('')
+    : '<span style="font-size:13px;color:var(--text3)">No data saved yet.</span>';
+  if(dates.length) loadDetailDate(eid,dates[0],tabsEl.firstChild);
+  else document.getElementById('detailContent').innerHTML='';
+}
+
+function loadDetailDate(eid,dateStr,tabEl) {
+  document.querySelectorAll('.detail-date-tab').forEach(t=>t.classList.remove('active'));
+  tabEl.classList.add('active');
+  const entry=getEntryData(eid,dateStr);
+  if(!entry){document.getElementById('detailContent').innerHTML='<div style="padding:24px;text-align:center;color:var(--text3)">No data for this date.</div>';return;}
+  const m=entry.metrics||{}, s=entry.sections||{};
+  const secDefs=[
+    {key:'our', name:'Our End',              icon:'🛠', hdrs:['Ticket / Issue','Status','Remarks']},
+    {key:'int', name:'Internal Dependency',  icon:'🔗', hdrs:['Team','Issue','Person','Status']},
+    {key:'dev', name:'Development',          icon:'⚙️', hdrs:['Issue / Ticket','Person','ETA','Status']},
+    {key:'cust',name:'Customer End',         icon:'👤', hdrs:['Ticket / Issue','Action Pending','Pending Since']},
+  ];
+  let html=`<div class="summary-grid" style="margin-bottom:14px">${[
+    {v:m.total||0,l:'Total',c:'var(--text)'},{v:m.open||0,l:'Open',c:'var(--accent)'},
+    {v:m.cb||0,l:'Call Back',c:'var(--amber)'},{v:m.int||0,l:'Internal',c:'var(--red)'},
+    {v:m.cust||0,l:'Customer',c:'var(--gray)'},{v:m.dev||0,l:'Dev',c:'var(--purple)'}
+  ].map(x=>`<div class="metric-card"><div class="metric-val" style="color:${x.c}">${x.v}</div><div class="metric-lbl">${x.l}</div></div>`).join('')}</div>`;
+  secDefs.forEach(sd=>{
+    const rows=(s[sd.key]&&s[sd.key].rows)||[];
+    const stMap={'Open':'s-open','In Progress':'s-prog','Pending':'s-pend','Resolved':'s-done','Awaiting':'s-prog','Escalated':'s-pend','Raised':'s-raise','UAT':'s-uat','Deployed':'s-done'};
+    html+=`<div class="ro-section"><div class="ro-section-head"><span style="font-size:14px">${sd.icon}</span><span class="section-name">${sd.name}</span><span class="section-count">${rows.length} item${rows.length!==1?'s':''}</span></div>`;
+    if(!rows.length){html+=`<div style="padding:12px 14px;font-size:13px;color:var(--text3)">No entries.</div>`;}
+    else{
+      html+=`<table class="ro-table"><thead><tr><th style="width:28px">#</th>${sd.hdrs.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+      rows.forEach((r,i)=>{
+        html+=`<tr><td style="color:var(--text3);font-family:'DM Mono',monospace;font-size:11px;padding:8px 10px">${i+1}</td>${sd.hdrs.map((_,j)=>{
+          const v=r[j]||'—';
+          if(sd.hdrs[j]==='Status'){return`<td><span class="status-sel ${stMap[v]||''}" style="pointer-events:none">${v}</span></td>`;}
+          return`<td>${v}</td>`;
+        }).join('')}</tr>`;
+      });
+      html+=`</tbody></table>`;
+    }
+    html+=`</div>`;
+  });
+  document.getElementById('detailContent').innerHTML=html;
+}
+
+function closeAgentDetail() {
+  document.getElementById('agentDetail').style.display='none';
+  document.getElementById('agentCardsWrap').style.display='block';
+  document.getElementById('managerInsights').style.display='grid';
+  document.getElementById('teamSummaryGrid').style.display='grid';
+  document.querySelector('.manager-header').style.display='flex';
+}
+
+// ══════════════════════════════════════════════
+// FORM HELPERS
+// ══════════════════════════════════════════════
+function togglePwd(id,btn) {
+  const el=document.getElementById(id);
+  el.type=el.type==='password'?'text':'password';
+  btn.textContent=el.type==='password'?'👁':'🙈';
+}
+function checkPwdStrength(v) {
+  const bar=document.getElementById('pwd-bar');
+  let score=0;
+  if(v.length>=6)score++;if(v.length>=10)score++;
+  if(/[A-Z]/.test(v))score++;if(/[0-9]/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
+  const cols=['#ef4444','#f97316','#eab308','#22c55e','#16a34a'];
+  bar.style.width=(score/5*100)+'%';
+  bar.style.background=cols[Math.min(score,cols.length)-1]||'var(--border)';
+}
+function showFieldErr(id,msg) {
+  const inp=document.getElementById(id);
+  if(inp){inp.classList.add('err');}
+  const err=document.getElementById(id+'-err');
+  if(err){err.textContent=msg;err.classList.add('show');}
+}
+function clearRegErrors() {
+  ['reg-name','reg-eid','reg-email','reg-pwd','reg-cpwd'].forEach(id=>{
+    const inp=document.getElementById(id); if(inp) inp.classList.remove('err');
+    const err=document.getElementById(id+'-err'); if(err) err.classList.remove('show');
+  });
+  document.getElementById('reg-alert').classList.remove('show','error','success');
+}
+function clearLoginErrors() {
+  ['login-eid','login-pwd'].forEach(id=>{
+    const inp=document.getElementById(id); if(inp) inp.classList.remove('err');
+    const err=document.getElementById(id+'-err'); if(err) err.classList.remove('show');
+  });
+  document.getElementById('login-alert').classList.remove('show','error','success');
+}
+function clearLoginForm() {
+  const eid=document.getElementById('login-eid'); if(eid) eid.value='';
+  const pwd=document.getElementById('login-pwd'); if(pwd) pwd.value='';
+  clearLoginErrors();
+}
+function showRegAlert(msg,type) {
+  const el=document.getElementById('reg-alert');
+  el.textContent=msg; el.className='auth-alert show '+type;
+}
+function showLoginAlert(msg,type) {
+  const el=document.getElementById('login-alert');
+  el.textContent=msg; el.className='auth-alert show '+type;
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function formatDate(d) {
+  if(!d) return '';
+  const dt=new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+function esc(s){ return String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ══════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════
+window.onload = initApp;
+</script>
+</body>
+</html>
